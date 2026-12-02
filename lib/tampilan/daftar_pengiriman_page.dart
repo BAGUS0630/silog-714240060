@@ -7,6 +7,8 @@ import '../widget/kartu_pengiriman.dart';
 import 'detail_pengiriman_page.dart';
 import 'form_pengiriman_page.dart';
 import 'order_page.dart';
+import 'peta_armada_page.dart';
+import 'pindai_page.dart';
 import 'stok_page.dart'; // <-- Pastikan import StokPage sudah ada
 import '../main.dart';
 
@@ -93,6 +95,26 @@ class _DaftarPengirimanPageState extends State<DaftarPengirimanPage> {
               );
             },
           ),
+          IconButton(
+            icon: const Icon(Icons.qr_code_scanner),
+            tooltip: 'Pindai Kode Barang',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PindaiPage()),
+              );
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.map_outlined),
+            tooltip: 'Peta Armada',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PetaArmadaPage()),
+              );
+            },
+          ),
         ],
       ),
       body: Column(
@@ -129,14 +151,14 @@ class _DaftarPengirimanPageState extends State<DaftarPengirimanPage> {
                       return KartuPengiriman(
                         pengiriman: item,
                         onTap: () async {
-                          final dihapus = await Navigator.push<bool>(
+                          await Navigator.push<bool>(
                             context,
                             MaterialPageRoute(
                               builder: (_) =>
                                   DetailPengirimanPage(pengiriman: item),
                             ),
                           );
-                          if (dihapus == true && mounted) setState(() {});
+                          if (mounted) setState(() {});
                         },
                       );
                     },

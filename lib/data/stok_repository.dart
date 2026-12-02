@@ -9,6 +9,9 @@ class StokRepository {
   static final StokRepository instance = StokRepository._();
   StokRepository._();
 
+  /// Konstruktor untuk pengujian dengan database in-memory.
+  StokRepository.denganDatabase(Database db) : _db = db;
+
   Database? _db;
   final _store = intMapStoreFactory.store('stok');
 
@@ -89,6 +92,49 @@ class StokRepository {
   Future<int> totalStokGudang(String kodeGudang) async {
     final daftar = await ambilSemua(kodeGudang: kodeGudang);
     return daftar.fold<int>(0, (a, s) => a + s.jumlah);
+  }
+
+  /// Menambah 1 unit stok dari hasil pemindaian kode pada gudang aktif.
+  /// Format yang didukung: "KODE;NAMA" atau "KODE".
+  Future<Stok> tambahDariPindai(
+    String kodeTerbaca, {
+    required String kodeGudang,
+  }) async {
+    final bagian = kodeTerbaca.split(';');
+    final kodeBarang = bagian.first.trim();
+    final namaBarang = bagian.length > 1 && bagian[1].trim().isNotEmpty
+        ? bagian[1].trim()
+        : 'Barang $kodeBarang';
+
+    final daftar = await ambilSemua(kodeGudang: kodeGudang);
+    final indeks = daftar.indexWhere(
+      (s) => s.kodeBarang.toUpperCase() == kodeBarang.toUpperCase(),
+    );
+
+    if (indeks != -1) {
+      final diperbarui = daftar[indeks].salinDengan(
+        jumlah: daftar[indeks].jumlah + 1,
+      );
+      await perbarui(diperbarui);
+      return diperbarui;
+    }
+
+    final baru = Stok(
+      kodeBarang: kodeBarang,
+      namaBarang: namaBarang,
+      kodeGudang: kodeGudang,
+      jumlah: 1,
+      diperbaruiPada: DateTime.now(),
+    );
+    final id = await simpan(baru);
+    return Stok(
+      id: id,
+      kodeBarang: baru.kodeBarang,
+      namaBarang: baru.namaBarang,
+      kodeGudang: baru.kodeGudang,
+      jumlah: baru.jumlah,
+      diperbaruiPada: baru.diperbaruiPada,
+    );
   }
 
   /// Mengosongkan seluruh isi data pada store stok

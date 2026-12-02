@@ -4,6 +4,7 @@ import '../data/preferensi.dart';
 import '../data/stok_repository.dart';
 import '../model/stok.dart';
 import 'form_stok_page.dart';
+import 'pindai_page.dart';
 import '../main.dart';
 
 class StokPage extends StatefulWidget {
@@ -124,6 +125,17 @@ class _StokPageState extends State<StokPage> {
       appBar: AppBar(
         title: Text('Stok Gudang $_gudang'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.qr_code_scanner),
+            tooltip: 'Pindai Kode Barang',
+            onPressed: () async {
+              await Navigator.push<List<String>>(
+                context,
+                MaterialPageRoute(builder: (_) => const PindaiPage()),
+              );
+              if (mounted) await _muat();
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.playlist_add),
             tooltip: 'Tambah 5 Data Contoh',

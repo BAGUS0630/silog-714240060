@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'barang.dart';
 import 'gudang.dart';
 import 'pelanggan.dart';
@@ -11,6 +13,9 @@ class Pengiriman {
   final DateTime tanggalKirim;
   final Pelanggan pelanggan;
   String _status;
+  double? latitudeDiterima;
+  double? longitudeDiterima;
+  Uint8List? fotoBuktiBytes;
 
   Pengiriman({
     required this.resi,
@@ -21,6 +26,9 @@ class Pengiriman {
     required this.tanggalKirim,
     required this.pelanggan,
     String status = 'Draft',
+    this.latitudeDiterima,
+    this.longitudeDiterima,
+    this.fotoBuktiBytes,
     // ignore: prefer_initializing_formals
   }) : _status = status;
 
@@ -54,6 +62,16 @@ class Pengiriman {
       throw StateError('Status tidak dapat mundur dari $_status ke $statusBaru');
     }
     _status = statusBaru;
+  }
+
+  /// Mengubah status menjadi Diterima sekaligus mencatat koordinat lokasi serah terima.
+  void catatPenerimaan({
+    required double latitude,
+    required double longitude,
+  }) {
+    ubahStatus('Diterima');
+    latitudeDiterima = latitude;
+    longitudeDiterima = longitude;
   }
 
   @override
